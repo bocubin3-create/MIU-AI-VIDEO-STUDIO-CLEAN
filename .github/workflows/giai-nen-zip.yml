@@ -1,4 +1,4 @@
-
+3
 name: Giai nen ma nguon MIU
 
 on:
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Lay ma nguon
-        uses: actions/checkout@v4
+        uses: uses: actions/checkout@v5
 
       - name: Giai nen ZIP
         run: |
