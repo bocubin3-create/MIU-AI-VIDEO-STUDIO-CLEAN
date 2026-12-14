@@ -42,6 +42,7 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
+          nl = chr(10)
           candidates = [Path("app/build.gradle.kts"), Path("app/build.gradle")]
           build_file = next((p for p in candidates if p.is_file()), None)
           if build_file is None:
@@ -49,22 +50,14 @@ jobs:
           source = build_file.read_text()
           if "compileOptions" not in source:
               if build_file.suffix == ".kts":
-                  block = """    compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-          """
+                  block = "    compileOptions {" + nl + "        sourceCompatibility = JavaVersion.VERSION_17" + nl + "        targetCompatibility = JavaVersion.VERSION_17" + nl + "    }" + nl
               else:
-                  block = """    compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          """
+                  block = "    compileOptions {" + nl + "        sourceCompatibility JavaVersion.VERSION_17" + nl + "        targetCompatibility JavaVersion.VERSION_17" + nl + "    }" + nl
               if "android {" not in source:
                   raise SystemExit("Could not find android block in " + str(build_file))
-              source = source.replace("android {", "android {\\n" + block, 1)
+              source = source.replace("android {", "android {" + nl + block, 1)
           build_file.write_text(source)
-          print("Java and Kotlin bytecode targets aligned to JVM 17 in", build_file)
+          print("Java compile target aligned to JVM 17 in", build_file)
           PY
 
       - name: Set up Java 17
