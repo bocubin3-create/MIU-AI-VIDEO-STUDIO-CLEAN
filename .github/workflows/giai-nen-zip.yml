@@ -36,6 +36,20 @@ jobs:
           echo "Extracted source files:"
           find . -maxdepth 3 \( -name settings.gradle -o -name settings.gradle.kts -o -name build.gradle -o -name build.gradle.kts -o -name gradlew \) -print
 
+      - name: Inspect app and backend wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "===== SOURCE FILES ====="
+          find app/src/main backend -type f 2>/dev/null | sort || true
+          echo "===== CREATE BUTTON / API REFERENCES ====="
+          grep -RniE "Tạo video|Tao video|onClick|YOUR-MIU|YOUR_BACKEND|createVideo|generateVideo|/api/|Retrofit|OkHttp" app/src/main backend --include='*.kt' --include='*.java' --include='*.py' --include='*.xml' 2>/dev/null | head -300 || true
+          echo "===== APP SOURCE ====="
+          while IFS= read -r f; do
+            echo "----- $f -----"
+            sed -n '1,320p' "$f"
+          done < <(find app/src/main backend -type f \( -name '*.kt' -o -name '*.py' \) 2>/dev/null | sort)
+
       - name: Align Java and Kotlin JVM targets
         shell: bash
         run: |
