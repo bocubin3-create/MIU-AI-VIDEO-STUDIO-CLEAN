@@ -10,9 +10,12 @@ permissions:
 jobs:
   unzip:
     runs-on: ubuntu-latest
+
     steps:
       - name: Lay ma nguon
         uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Giai nen ZIP
         run: |
@@ -25,5 +28,9 @@ jobs:
           git add -A
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --cached --quiet || git commit -m "Giai nen ma nguon MIU"
-          git pull --rebase origin HEAD git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Giai nen ma nguon MIU"
+            git push origin HEAD:main
+          else
+            echo "Khong co thay doi moi"
+          fi
