@@ -1,0 +1,29 @@
+
+name: Giai nen ma nguon MIU
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Giai nen ZIP
+        run: |
+          ZIP=$(find . -maxdepth 1 -type f -name 'MIU_AI_VIDEO_STUDIO_PRO_CLEAN_START_v1_1*.zip' -print -quit)
+          test -n "$ZIP"
+          mkdir -p /tmp/miu
+          unzip -q "$ZIP" -d /tmp/miu
+          test -d /tmp/miu/MIU_CLEAN_START
+          cp -a /tmp/miu/MIU_CLEAN_START/. .
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Giai nen ma nguon MIU"
+          git push
