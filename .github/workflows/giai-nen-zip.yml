@@ -45,10 +45,13 @@ jobs:
           echo "===== CREATE BUTTON / API REFERENCES ====="
           grep -RniE "Tạo video|Tao video|onClick|YOUR-MIU|YOUR_BACKEND|createVideo|generateVideo|/api/|Retrofit|OkHttp" app/src/main backend --include='*.kt' --include='*.java' --include='*.py' --include='*.xml' 2>/dev/null | head -300 || true
           echo "===== APP SOURCE ====="
-          while IFS= read -r f; do
-            echo "----- $f -----"
-            sed -n '1,320p' "$f"
-          done < <(find app/src/main backend -type f \( -name '*.kt' -o -name '*.py' \) 2>/dev/null | sort)
+          echo "===== MAIN ACTIVITY REMAINDER ====="
+          sed -n '321,900p' app/src/main/java/com/miu/studio/MainActivity.kt
+          echo "===== BACKEND README / CONFIG ====="
+          cat backend/README.md
+          cat backend/.env.example
+          echo "===== PYTHON FUNCTION INDEX ====="
+          grep -RniE '^def |^async def |^class ' backend/app --include='*.py'
 
       - name: Align Java and Kotlin JVM targets
         shell: bash
