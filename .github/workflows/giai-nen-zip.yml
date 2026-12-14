@@ -50,3 +50,4 @@ jobs:
           commit-message: "Giai nen ma nguon MIU"
           title: "Cap nhat ma nguon MIU"
           body: "Dua toan bo ma nguon tu file ZIP vao thu muc goc."
+# ChatGPT connector write-permission verification
