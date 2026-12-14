@@ -1,53 +1,85 @@
-
-name: Giai nen ma nguon MIU
+name: Build MIU Android APK
 
 on:
+  push:
+    paths:
+      - ".github/workflows/giai-nen-zip.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  unzip:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Lay ma nguon
+      - name: Checkout source
         uses: actions/checkout@v5
-        with:
-          ref: main
 
-      - name: Giai nen ma nguon
+      - name: Extract MIU source archive
         shell: bash
         run: |
-          set -e
-
-          ZIP=$(find . -maxdepth 1 -type f \
-            -name 'MIU_AI_VIDEO_STUDIO_PRO_CLEAN_START_v1_1*.zip' \
-            -print -quit)
-
+          set -euo pipefail
+          ZIP=$(find . -maxdepth 1 -type f -name 'MIU_AI_VIDEO_STUDIO_PRO_CLEAN_START_v1_1*.zip' -print -quit)
           if [ -z "$ZIP" ]; then
-            echo "KHONG TIM THAY FILE ZIP"
+            echo "Source ZIP not found in repository root"
             exit 1
           fi
-
           mkdir -p /tmp/miu
           unzip -q "$ZIP" -d /tmp/miu
-
           if [ ! -d /tmp/miu/MIU_CLEAN_START ]; then
-            echo "KHONG TIM THAY THU MUC MIU_CLEAN_START"
+            echo "Expected MIU_CLEAN_START directory not found"
+            find /tmp/miu -maxdepth 3 -type f | head -80
+            exit 1
+          fi
+          cp -a /tmp/miu/MIU_CLEAN_START/. .
+          echo "Extracted source files:"
+          find . -maxdepth 3 \( -name settings.gradle -o -name settings.gradle.kts -o -name build.gradle -o -name build.gradle.kts -o -name gradlew \) -print
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew --no-daemon clean assembleDebug
+          elif [ -f ./settings.gradle ] || [ -f ./settings.gradle.kts ]; then
+            gradle --no-daemon clean assembleDebug
+          else
+            echo "No Gradle Android project found at repository root"
+            find . -maxdepth 4 -type f | head -120
             exit 1
           fi
 
-          cp -a /tmp/miu/MIU_CLEAN_START/. .
+      - name: Verify APK
+        run: |
+          APK=$(find . -type f -path "*/build/outputs/apk/*/*.apk" -print -quit)
+          test -n "$APK"
+          mkdir -p /tmp/miu-apk
+          cp "$APK" /tmp/miu-apk/MIU-AI-VIDEO-STUDIO-PRO-debug.apk
 
-      - name: Tao yeu cau cap nhat ma nguon
-        uses: peter-evans/create-pull-request@v7
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          branch: miu-unpacked-source
-          delete-branch: false
-          commit-message: "Giai nen ma nguon MIU"
-          title: "Cap nhat ma nguon MIU"
-          body: "Dua toan bo ma nguon tu file ZIP vao thu muc goc."
-# ChatGPT connector write-permission verification
+          name: MIU-AI-VIDEO-STUDIO-PRO-debug-APK
+          path: /tmp/miu-apk/MIU-AI-VIDEO-STUDIO-PRO-debug.apk
+          if-no-files-found: error
+          retention-days: 14
