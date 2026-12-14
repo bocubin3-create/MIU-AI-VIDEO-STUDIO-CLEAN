@@ -36,6 +36,12 @@ jobs:
           echo "Extracted source files:"
           find . -maxdepth 3 \( -name settings.gradle -o -name settings.gradle.kts -o -name build.gradle -o -name build.gradle.kts -o -name gradlew \) -print
 
+      - name: Add Android video-generation UI and API flow
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/patch_miu_generation.py
+
       - name: Inspect app and backend wiring
         shell: bash
         run: |
