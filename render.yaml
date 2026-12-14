@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: miu-ai-video-studio
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:////app/data/miu.db
+      - key: MEDIA_DIR
+        value: /app/media
+      - key: API_KEY
+        generateValue: true
